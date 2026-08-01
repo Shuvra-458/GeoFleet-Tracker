@@ -114,3 +114,5 @@ app.MapControllers();
 app.MapGet("/", () => "🚚 Logistics & Fleet Tracker API is running!");
 
 app.Run();
+
+public partial class Program { }
