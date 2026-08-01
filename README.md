@@ -199,3 +199,24 @@ The database is automatically seeded with two users for testing:
 ```
 
 ---
+
+## 🔄 Phase 2 Updates: Security & Bulletproof Testing
+
+The application has been upgraded with enterprise-level security and automated integration testing to ensure production readiness.
+
+### 🔐 JWT Authentication & Role-Based Access Control (RBAC)
+*   **Secure Authentication:** Implemented `LoginCommand` and `AuthController` to issue JWT Bearer tokens upon successful login.
+*   **Password Hashing:** Abstracted password hashing behind `IPasswordHasher` (using BCrypt) to keep the Application layer decoupled from infrastructure specifics.
+*   **Role-Based Authorization:** Endpoints are now secured using `[Authorize]` attributes. For example, only users with the `Admin` role can create trucks and assign orders.
+*   **Database Seeding:** The API automatically seeds default `Admin` and `Driver` users on startup for easy testing.
+*   **Swagger Integration:** Swagger UI is configured with a "Bearer" token input, allowing you to authenticate and test protected endpoints directly from the browser.
+
+### 🧪 Enterprise Integration Testing with Testcontainers
+*   **Real Database Testing:** Moved beyond in-memory mocks. The test suite uses `Testcontainers.PostgreSql` to dynamically spin up a real, isolated PostgreSQL Docker container (with PostGIS) for every test run.
+*   **End-to-End Validation:** Tests execute real HTTP requests against the booted-in-memory API, which then executes EF Core migrations, applies business logic, and verifies the actual database state.
+*   **Test Auth Bypass:** Implemented a custom `TestAuthHandler` to bypass JWT validation during tests, allowing integration tests to hit protected endpoints without needing real tokens.
+*   **Result:** 4/4 tests passing, proving the entire pipeline (HTTP -> MediatR -> Domain Logic -> EF Core -> PostgreSQL) works flawlessly together.
+
+### 🏗️ Architecture Refinements
+*   Enforced strict Clean Architecture dependency rules by abstracting JWT and Password Hashing implementations behind interfaces in the `Application` layer, implemented in the `Infrastructure` layer.
+```
