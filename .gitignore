@@ -1,0 +1,19 @@
+# .NET build outputs
+bin/
+obj/
+
+# IDE settings
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Environment files
+.env
+.env.local
+
+# Docker volumes
+postgres_data/
+
+# Logs
+*.log
