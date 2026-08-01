@@ -196,10 +196,7 @@ The database is automatically seeded with two users for testing:
 *   `GET /api/Trucks/nearby` - Find available trucks within X km of a coordinate.
 *   `POST /api/Orders` - Create a new logistics order.
 *   `POST /api/Orders/{id}/assign` - Assign a truck and driver to an order (triggers domain validation).
-```
-
----
-
+    
 ## 🔄 Phase 2 Updates: Security & Bulletproof Testing
 
 The application has been upgraded with enterprise-level security and automated integration testing to ensure production readiness.
