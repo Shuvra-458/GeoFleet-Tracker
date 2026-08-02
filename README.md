@@ -216,4 +216,28 @@ The application has been upgraded with enterprise-level security and automated i
 
 ### 🏗️ Architecture Refinements
 *   Enforced strict Clean Architecture dependency rules by abstracting JWT and Password Hashing implementations behind interfaces in the `Application` layer, implemented in the `Infrastructure` layer.
-```
+
+
+## 📡 Phase 3 Updates: Real-Time Tracking & Geospatial Simulation
+
+The system now supports live, real-time fleet tracking. By integrating SignalR, Background Services, and OpenStreetMap's Nominatim API, the application can simulate and broadcast a truck's journey from origin to destination on a live map.
+
+### 🗺️ Real-Time Map Dashboard
+*   **Live UI:** Added a lightweight, dependency-free HTML/JS dashboard (`wwwroot/index.html`) served directly from the API.
+*   **Leaflet.js Integration:** The dashboard uses Leaflet.js and OpenStreetMap tiles to render a map, plotting the truck's marker and automatically panning to follow its movement.
+*   **SignalR Client:** The frontend connects to the API's SignalR hub, receiving location payloads every second and updating the UI instantly without requiring page refreshes.
+
+### 🛰️ Geocoding Service
+*   **Address to Coordinates:** Implemented `IGeocodingService` in the Application layer, with `NominatimGeocodingService` in the Infrastructure layer.
+*   **OpenStreetMap API:** When a trip starts, the service calls the Nominatim API to convert string addresses (e.g., "MG Road, Bangalore") into precise Latitude and Longitude coordinates.
+*   **HttpClientFactory:** The geocoding service is registered using `AddHttpClient`, ensuring proper lifecycle management and header configuration (User-Agent).
+
+### ⏱️ Asynchronous Background Processing
+*   **Channel Queue Pattern:** Implemented `System.Threading.Channels` (`ITripQueue`) to safely queue trip requests. When an Admin starts a trip, the details are pushed to the channel, allowing the API to return a `200 OK` immediately without blocking.
+*   **Hosted Service (`TripSimulatorService`):** A background worker reads from the channel, calculates the interpolated route between the origin and destination coordinates, and broadcasts the truck's progress to the SignalR hub every second.
+*   **Fire-and-Forget Execution:** Trip simulations run concurrently in the background, allowing multiple trucks to be tracked simultaneously without degrading API performance.
+
+### 📨 CQRS Expansions
+*   Added `StartTripCommand` to handle the state transition (`Assigned` -> `InTransit`) via MediatR.
+*   Added `GetOrderDetailsQuery` to fetch origin/destination strings cleanly without violating Clean Architecture dependencies in the controller.
+
