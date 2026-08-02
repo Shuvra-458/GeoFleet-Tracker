@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Tracker - Live Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; font-family: Arial, sans-serif; }
+        #map { height: 90vh; width: 100%; }
+        #header { padding: 10px; background: #222; color: white; display: flex; justify-content: space-between; align-items: center;}
+        #status { font-weight: bold; color: #4CAF50; }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h2>🚚 Live Fleet Tracking (OpenStreetMap)</h2>
+        <span id="status">Connecting...</span>
+    </div>
+    <div id="map"></div>
+
+    <script>
+        const map = L.map('map').setView([12.9716, 77.5946], 12); // Default to Bangalore
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const truckIcon = L.divIcon({ html: '🚚', iconSize: [40, 40], className: 'truck-icon' });
+        let truckMarker = null;
+        let routeLine = null;
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/trackingHub")
+            .build();
+
+        connection.start().then(() => {
+            document.getElementById("status").innerText = "Connected & Listening...";
+        }).catch(err => console.error(err));
+
+        connection.on("ReceiveTruckLocation", function (data) {
+            let lat = data.latitude;
+            let lng = data.longitude;
+
+            // First time receiving data for this trip
+            if (!truckMarker) {
+                truckMarker = L.marker([lat, lng], { icon: truckIcon }).addTo(map);
+                map.setView([lat, lng], 13);
+            } else {
+                truckMarker.setLatLng([lat, lng]);
+                map.panTo([lat, lng]);
+            }
+
+            truckMarker.bindPopup(`Progress: ${data.progress}<br>Heading to: ${data.destination}`).openPopup();
+        });
+    </script>
+</body>
+</html>
