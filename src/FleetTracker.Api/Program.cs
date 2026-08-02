@@ -5,6 +5,9 @@ using FleetTracker.Application.Interfaces;
 using FleetTracker.Infrastructure.Persistence;
 using FleetTracker.Infrastructure.Repositories;
 using FleetTracker.Infrastructure.Authentication;
+using FleetTracker.Infrastructure.Services;
+using FleetTracker.Api.BackgroundServices;
+using FleetTracker.Api.Hubs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -49,6 +52,11 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+builder.Services.AddSingleton<ITripQueue, TripQueue>();
+builder.Services.AddHostedService<TripSimulatorService>();
+builder.Services.AddSignalR();
+builder.Services.AddHttpClient<IGeocodingService, GeocodingService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -110,6 +118,9 @@ app.UseMiddleware<FleetTracker.Api.Middleware.ExceptionHandlingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapHub<TrackingHub>("/trackingHub");
 
 app.MapGet("/", () => "🚚 Logistics & Fleet Tracker API is running!");
 
